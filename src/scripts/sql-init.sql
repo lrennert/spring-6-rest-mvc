@@ -1,29 +1,13 @@
--- create db and schema
-CREATE DATABASE restdb;
-CREATE SCHEMA restdb;
-
--- create user
+-- Step 1: Run on the 'postgres' database
 CREATE USER restadmin WITH PASSWORD 'password';
+CREATE DATABASE restdb OWNER restadmin;
 
-GRANT CONNECT ON DATABASE restdb TO restadmin;
+-- Step 2: Run on the 'restdb' database
+ALTER SCHEMA public OWNER TO restadmin;
 
-GRANT USAGE ON SCHEMA restdb TO restadmin;
-GRANT CREATE ON SCHEMA restdb TO restadmin; -- includes DROP, INDEX, ALTER, CREATE VIEW, CREATE ROUTINE, ALTER ROUTINE
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA restdb TO restadmin;
-GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA restdb to restadmin;
-ALTER ROLE restadmin SET search_path = restdb; -- users are properly referred to as roles
-
-
---GRANT EVENT:
---PostgreSQL does not have a direct equivalent for MySQL's EVENT privilege
---for handling events (e.g. scheduled events or cron-like jobs),
---because PostgreSQL handles scheduled jobs through extensions like pg_cron or tools like pgAgent.
---
---GRANT SHOW VIEW:
---PostgreSQL does not have a direct SHOW VIEW privilege,
---but querying the view itself (via SELECT) is sufficient to view its definition.
---CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci: PostgreSQL uses UTF8 encoding
---(which covers a wide range of Unicode characters, similar to MySQL's utf8mb4).
+-- Even when you run CREATE DATABASE restdb OWNER restadmin;,
+-- PostgreSQL still makes the postgres superuser the owner of the default public schema
+-- inside it (a security change introduced in PostgreSQL 15).
 
 
 --------------
