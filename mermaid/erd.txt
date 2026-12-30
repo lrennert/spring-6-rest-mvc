@@ -1,0 +1,82 @@
+erDiagram
+    Beer {
+        UUID id PK
+        Integer version
+        LocalDateTime createdDate
+        LocalDateTime lastModifiedDate
+        String beerName
+        BeerStyle beerStyle
+        String upc
+        Integer quantityOnHand
+        BigDecimal price
+    }
+
+    BeerAudit {
+        UUID auditId PK
+        UUID id
+        Integer version
+        LocalDateTime createdDate
+        LocalDateTime lastModifiedDate
+        String beerName
+        BeerStyle beerStyle
+        String upc
+        Integer quantityOnHand
+        BigDecimal price
+        LocalDateTime createdDateAudit
+        String principalName
+        String auditEventType
+    }
+
+    BeerOrder {
+        UUID id PK
+        Long version
+        LocalDateTime createdDate
+        LocalDateTime lastModifiedDate
+        String customerRef
+        BigDecimal paymentAmount
+    }
+
+    BeerOrderLine {
+        UUID id PK
+        Long version
+        LocalDateTime createdDate
+        LocalDateTime lastModifiedDate
+        Integer orderQuantity
+        Integer quantityAllocated
+        BeerOrderLineStatus orderLineStatus
+    }
+
+    BeerOrderShipment {
+        UUID id PK
+        Long version
+        LocalDateTime createdDate
+        LocalDateTime lastModifiedDate
+        String trackingNumber
+    }
+
+    Category {
+        UUID id PK
+        Long version
+        Timestamp createdDate
+        Timestamp lastModifiedDate
+        String description
+    }
+
+    Customer {
+        UUID id PK
+        Integer version
+        LocalDateTime createdDate
+        LocalDateTime lastModifiedDate
+        String name
+        String email
+    }
+
+    Customer o|--o{ BeerOrder : beerOrders_customer
+    BeerOrder o|--o{ BeerOrderLine : beerOrderLines_beerOrder
+    Beer o|--o{ BeerOrderLine : beerOrderLines_beer
+    Beer }o--o{ Category : beer_category
+    BeerOrder o|--o| BeerOrderShipment : beerOrderShipment
+    BeerOrderShipment o|--o| BeerOrder : beerOrder
+
+%% BeerAudit.id is a scalar copy, not a JPA relationship to Beer.
+%% Both one-to-one fields declare @OneToOne without mappedBy, so each is modeled as its own optional association.
